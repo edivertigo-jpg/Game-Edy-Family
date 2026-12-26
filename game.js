@@ -92,3 +92,15 @@ setInterval(()=>{
 },240);
 /* AudioContext baru boleh aktif setelah disentuh */
 addEventListener('pointerdown',()=>{ac||=new AudioContext();ac.resume()});
+/* tombol install */
+let ask=null;
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('ins').hidden=!!installed||!location.protocol.startsWith('http');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ins').hidden=false});
+addEventListener('appinstalled',()=>{ask=null;$('ins').hidden=true});
+$('ins').onclick=async()=>{
+  if(ask){ask.prompt();await ask.userChoice;ask=null;return}
+  $('om').textContent=/iphone|ipad/i.test(navigator.userAgent)
+    ?'Di Safari: tombol Bagikan, lalu "Tambahkan ke Layar Utama".'
+    :'Buka di Chrome, tunggu sebentar lalu muat ulang. Atau menu ⋮, pilih "Instal aplikasi" (bukan "Buat pintasan").';
+};
