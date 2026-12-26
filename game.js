@@ -4,7 +4,14 @@ const LV=[[6,8,12,240],[6,10,18,270],[7,10,24,300],[8,10,30,330],[8,11,36,360]];
 const load=(k,d)=>{try{return +localStorage.getItem(k)||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let level=load('lv',1),best=load('best',0),score=0,start=0,W,H,g,sel,time,max,hints,shuf,run=false,busy=false,sound=true,ac,gen=0;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function beep(f){if(!sound)return;ac||=new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.08;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}
+let master;
+function out(){if(!master){const c=ac.createDynamicsCompressor(),g=ac.createGain();g.gain.value=1.4;g.connect(c).connect(ac.destination);master=g}return master}
+function tone(f,at,dur,vol,type){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(out());o.start(t);o.stop(t+dur)}
+/* efek: 440 pilih, 880 cocok, 1200 menang */
+function beep(f){if(!sound)return;ac||=new AudioContext();
+  if(f==440)tone(660,0,.1,.5,'triangle');
+  else if(f==880)[880,1175,1568].forEach((n,i)=>tone(n,i*.06,.22,.45,'triangle'));
+  else[523,659,784,1047,1319].forEach((n,i)=>tone(n,i*.11,.35,.5,'triangle'))}
 /* jalur dengan maksimal 2 belokan; koordinat -1 dan W/H = pinggir luar */
 function path(a,b){
   const D=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -82,12 +89,12 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const MEL=[0,2,3,2,4,3,2,0,1,2,4,5,4,2,3,-1,0,3,4,3,5,4,2,1,2,4,3,2,1,0,0,-1];
 const SC=[262,277,311,392,415,523];
 let step=0;
-function note(f,dur,vol,type){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur)}
+function note(f,dur,vol,type){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(out());o.start(t);o.stop(t+dur)}
 setInterval(()=>{
   if(!run||!sound||!ac||document.hidden)return;
   const n=MEL[step%MEL.length];
-  if(n>=0){note(SC[n]*2,.5,.035,'sine');note(SC[n]*5.4,.12,.008,'sine')}
-  if(step%4==0)note(SC[[0,3,2,0][(step>>3)%4]]/2,.9,.06,'triangle');
+  if(n>=0){note(SC[n]*2,.5,.22,'triangle');note(SC[n]*5.4,.12,.05,'sine')}
+  if(step%4==0)note(SC[[0,3,2,0][(step>>3)%4]]/1,.9,.18,'triangle');
   step++;
 },240);
 /* AudioContext baru boleh aktif setelah disentuh */
