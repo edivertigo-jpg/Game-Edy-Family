@@ -1,8 +1,8 @@
 {
  "name": "Edy Family",
  "short_name": "Edy Family",
- "start_url": "./index.html",
- "scope": "./",
+ "start_url": "/Game-Edy-Family/",
+ "scope": "/Game-Edy-Family/",
  "display": "standalone",
  "background_color": "#2b2a6b",
  "theme_color": "#2b2a6b",
@@ -32,7 +32,7 @@
    "purpose": "maskable"
   }
  ],
- "id": "/edy-family-game",
+ "id": "/Game-Edy-Family/",
  "lang": "id",
  "orientation": "any"
 }
